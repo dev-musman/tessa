@@ -1,0 +1,30 @@
+{
+  "name": "@dev-usma-07/extras",
+  "version": "0.1.1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@dev-usma-07/core": "workspace:*",
+    "@dev-usma-07/sanitization": "workspace:*",
+    "@dev-usma-07/schema": "workspace:*",
+    "diff": "^9.0.0",
+    "highlight.js": "^11.12.0",
+    "katex": "^0.19.1",
+    "prosemirror-history": "^1.4.0",
+    "prosemirror-model": "^1.22.0",
+    "prosemirror-schema-list": "^1.4.0",
+    "prosemirror-state": "^1.4.0",
+    "prosemirror-transform": "^1.9.0",
+    "prosemirror-view": "^1.34.0"
+  },
+  "devDependencies": {
+    "@types/diff": "^8.0.0",
+    "@types/katex": "^0.16.8",
+    "fflate": "^0.8.2",
+    "@dev-usma-07/import-export": "workspace:*",
+    "@dev-usma-07/email": "workspace:*",
+    "@dev-usma-07/clipboard": "workspace:*"
+  }
+}

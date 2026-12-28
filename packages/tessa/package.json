@@ -1,0 +1,61 @@
+{
+  "name": "@dev-usma-07/tessa",
+  "version": "0.2.1",
+  "license": "Apache-2.0",
+  "description": "Tessa: a complete WYSIWYG rich text editor in one package. Excel, Word, PDF and CSV import, Excel/Word export, tables, find & replace, comments, track changes, math, email HTML, React, Vue, Angular and Web Component.",
+  "keywords": ["wysiwyg", "editor", "rich-text-editor", "excel", "xlsx", "docx", "csv", "tables", "prosemirror", "react", "vue", "angular", "web-component"],
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "bundle": true,
+  "entries": {
+    ".": "src/index.ts",
+    "./react": "src/react.ts",
+    "./vue": "src/vue.ts",
+    "./angular": "src/angular.ts",
+    "./server": "src/server.ts"
+  },
+  "dependencies": {
+    "@dev-usma-07/schema": "workspace:*",
+    "@dev-usma-07/sanitization": "workspace:*",
+    "@dev-usma-07/serialization": "workspace:*",
+    "@dev-usma-07/clipboard": "workspace:*",
+    "@dev-usma-07/formatting": "workspace:*",
+    "@dev-usma-07/tables": "workspace:*",
+    "@dev-usma-07/core": "workspace:*",
+    "@dev-usma-07/ui": "workspace:*",
+    "@dev-usma-07/extras": "workspace:*",
+    "@dev-usma-07/import-export": "workspace:*",
+    "@dev-usma-07/mentions": "workspace:*",
+    "@dev-usma-07/media": "workspace:*",
+    "@dev-usma-07/links": "workspace:*",
+    "@dev-usma-07/email": "workspace:*",
+    "@dev-usma-07/i18n": "workspace:*",
+    "@dev-usma-07/html-fidelity": "workspace:*",
+    "@dev-usma-07/source-editor": "workspace:*",
+    "@dev-usma-07/ai": "workspace:*",
+    "@dev-usma-07/collab": "workspace:*",
+    "@dev-usma-07/collaboration": "workspace:*",
+    "@dev-usma-07/element": "workspace:*"
+  },
+  "peerDependencies": {
+    "@dev-usma-07/react": "workspace:*",
+    "@dev-usma-07/vue": "workspace:*",
+    "@dev-usma-07/angular": "workspace:*",
+    "@dev-usma-07/server": "workspace:*",
+    "react": ">=18",
+    "vue": ">=3.3",
+    "@angular/core": ">=17",
+    "@angular/forms": ">=17"
+  },
+  "peerDependenciesMeta": {
+    "@dev-usma-07/react": { "optional": true },
+    "@dev-usma-07/vue": { "optional": true },
+    "@dev-usma-07/angular": { "optional": true },
+    "@dev-usma-07/server": { "optional": true },
+    "react": { "optional": true },
+    "vue": { "optional": true },
+    "@angular/core": { "optional": true },
+    "@angular/forms": { "optional": true }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@dev-usma-07/vue",
+  "version": "0.1.1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "peerDependencies": {
+    "vue": ">=3.3"
+  },
+  "dependencies": {
+    "@dev-usma-07/ui": "workspace:*",
+    "@dev-usma-07/core": "workspace:*",
+    "@dev-usma-07/serialization": "workspace:*"
+  },
+  "devDependencies": {
+    "vue": "^3.5.0"
+  }
+}

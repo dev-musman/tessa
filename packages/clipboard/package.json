@@ -1,0 +1,13 @@
+{
+  "name": "@dev-usma-07/clipboard",
+  "version": "0.1.1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@dev-usma-07/schema": "workspace:*",
+    "@dev-usma-07/sanitization": "workspace:*",
+    "prosemirror-model": "^1.22.0"
+  }
+}

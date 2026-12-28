@@ -1,0 +1,24 @@
+ Statement Follow Up Report		
+Contact Established with Patient		73
+Description	Count	Balance
+Foreign Language	24	$5,715.06
+Wrong Number	16	$3,105.41
+Partially Paid	2	$728.01
+Paid	5	$290.46
+Paid (Practice)	3	$1,190.91
+Pay Later (Practice)	9	$1,095.96
+Claim In Processing	3	$351.84
+Insurance Paid the balance	1	$192.53
+Follow up On-going	1	$200.47
+Not willing to pay	9	$2,546.59
+Sub-Total 	73	$15,417.24
+		
+No Contact Established		170
+Description	Count	Balance
+No Contact	18	$6,530.90
+Already Paid Per OA	4	$545.09
+Unresponsive	9	$2,917.90
+Pending Concern in Email	0	$0.00
+Deceased	4	$1,076.33
+No Answer	135	$30,815.52
+Sub-Total 	170	$41,885.74

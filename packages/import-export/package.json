@@ -1,0 +1,23 @@
+{
+  "name": "@dev-usma-07/import-export",
+  "version": "0.1.1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@dev-usma-07/schema": "workspace:*",
+    "@dev-usma-07/sanitization": "workspace:*",
+    "@dev-usma-07/serialization": "workspace:*",
+    "@dev-usma-07/clipboard": "workspace:*",
+    "prosemirror-model": "^1.22.0",
+    "prosemirror-tables": "^1.5.0",
+    "docx": "^9.0.0",
+    "fflate": "^0.8.2",
+    "exceljs": "^4.4.0",
+    "marked": "^14.0.0"
+  },
+  "optionalDependencies": {
+    "pdfjs-dist": "^4.8.69"
+  }
+}

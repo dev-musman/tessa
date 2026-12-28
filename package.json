@@ -1,0 +1,31 @@
+{
+  "name": "tessa-sdk",
+  "type": "module",
+  "private": true,
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "dev": "pnpm --filter @dev-usma-07/playground dev",
+    "preview": "pnpm --filter @dev-usma-07/playground exec vite preview --port 4173 --strictPort",
+    "build": "pnpm --filter @dev-usma-07/playground build",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "lint": "eslint .",
+    "build:packages": "node scripts/build-packages.mjs",
+    "smoke:packages": "node scripts/smoke-packages.mjs",
+    "publish:packages": "node scripts/publish-packages.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.48.0",
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.0.0",
+    "fast-check": "^4.11.0",
+    "jsdom": "^25.0.0",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^2.1.0"
+  },
+  "license": "Apache-2.0"
+}

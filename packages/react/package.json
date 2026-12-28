@@ -1,0 +1,22 @@
+{
+  "name": "@dev-usma-07/react",
+  "version": "0.1.1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "dependencies": {
+    "@dev-usma-07/ui": "workspace:*",
+    "@dev-usma-07/core": "workspace:*",
+    "@dev-usma-07/serialization": "workspace:*"
+  },
+  "devDependencies": {
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0"
+  }
+}

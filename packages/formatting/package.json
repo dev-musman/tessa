@@ -1,0 +1,16 @@
+{
+  "name": "@dev-usma-07/formatting",
+  "version": "0.1.1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@dev-usma-07/schema": "workspace:*",
+    "prosemirror-state": "^1.4.0",
+    "prosemirror-model": "^1.22.0",
+    "prosemirror-commands": "^1.6.0",
+    "prosemirror-schema-list": "^1.4.0",
+    "prosemirror-transform": "^1.10.0"
+  }
+}

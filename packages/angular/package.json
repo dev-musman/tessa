@@ -1,0 +1,26 @@
+{
+  "name": "@dev-usma-07/angular",
+  "version": "0.1.1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "peerDependencies": {
+    "@angular/core": ">=17",
+    "@angular/forms": ">=17"
+  },
+  "dependencies": {
+    "@dev-usma-07/ui": "workspace:*",
+    "@dev-usma-07/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@angular/core": "^19.2.0",
+    "@angular/common": "^19.2.0",
+    "@angular/compiler": "^19.2.0",
+    "@angular/platform-browser": "^19.2.0",
+    "@angular/platform-browser-dynamic": "^19.2.0",
+    "rxjs": "^7.8.0",
+    "zone.js": "^0.15.0",
+    "@angular/forms": "^19.2.0"
+  }
+}

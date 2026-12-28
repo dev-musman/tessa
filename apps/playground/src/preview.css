@@ -1,0 +1,23 @@
+.pv { max-width: 1080px; margin: 0 auto; padding: 20px 20px 48px; }
+.pv header { margin-bottom: 18px; }
+.pv h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -.02em; }
+.pv .lead { margin: 0; color: #4b5563; max-width: 68ch; }
+.pv-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.pv-actions button, .pv-actions label { border: 1px solid #d1d5db; background: #fff; border-radius: 8px; padding: 7px 12px; font: inherit; cursor: pointer; }
+.pv-actions button:hover { border-color: #1d4ed8; color: #1d4ed8; }
+.pv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+.pv-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px; }
+.pv-card h2 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #6b7280; }
+.pv-card pre { margin: 0; max-height: 240px; overflow: auto; white-space: pre-wrap; word-break: break-word; background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; font: 12px/1.45 ui-monospace, Consolas, monospace; }
+.pv-preview { min-height: 120px; }
+.pv-preview table { border-collapse: collapse; }
+.pv-preview td, .pv-preview th { border: 1px solid #d1d5db; padding: 4px 8px; }
+.pv-sync { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 13px; }
+.pv-sync textarea { width: 100%; min-height: 72px; font: 12px/1.4 ui-monospace, Consolas, monospace; }
+.pv .ok { color: #047857; }
+.pv .bad { color: #b91c1c; }
+.pv-paste { margin-top: 14px; }
+.pv-features { margin: 0; padding-left: 18px; }
+.pv-features li { margin: 4px 0; }
+.pv-preview .ue-mention, .pv-preview span[data-mention-id] { color: #1d4ed8; font-weight: 600; }
+@media (max-width: 800px) { .pv-grid { grid-template-columns: 1fr; } }

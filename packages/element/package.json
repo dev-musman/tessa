@@ -1,0 +1,12 @@
+{
+  "name": "@dev-usma-07/element",
+  "version": "0.1.1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@dev-usma-07/ui": "workspace:*",
+    "@dev-usma-07/core": "workspace:*"
+  }
+}

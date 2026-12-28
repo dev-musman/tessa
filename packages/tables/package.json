@@ -1,0 +1,14 @@
+{
+  "name": "@dev-usma-07/tables",
+  "version": "0.1.1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@dev-usma-07/schema": "workspace:*",
+    "prosemirror-tables": "^1.5.0",
+    "prosemirror-state": "^1.4.0",
+    "prosemirror-model": "^1.22.0"
+  }
+}

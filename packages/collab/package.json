@@ -1,0 +1,13 @@
+{
+  "name": "@dev-usma-07/collab",
+  "version": "0.1.1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "y-protocols": "^1.0.6",
+    "yjs": "^13.6.18",
+    "lib0": "^0.2.99"
+  }
+}

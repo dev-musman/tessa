@@ -1,0 +1,2 @@
+These sample .xls/.doc files come from the Apache POI project's test data (https://github.com/apache/poi/tree/trunk/test-data),
+licensed under the Apache License 2.0. They are used only as real-world inputs for the legacy-import tests.

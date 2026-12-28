@@ -1,0 +1,13 @@
+{
+  "name": "@dev-usma-07/email",
+  "version": "0.1.1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@dev-usma-07/html-fidelity": "workspace:*",
+    "@dev-usma-07/sanitization": "workspace:*",
+    "postal-mime": "^2.4.0"
+  }
+}

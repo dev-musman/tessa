@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Collaboration demo</title>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand"><strong>Tessa</strong><span>Collaboration</span></div>
+    <nav class="site-nav" aria-label="Pages">
+      <a href="/">Editor</a>
+      <a href="/preview.html">Preview</a>
+      <a href="/email.html">Email &amp; HTML</a>
+      <a href="/collab.html" aria-current="page">Collaboration</a>
+    </nav>
+  </header>
+  <div class="collab-page">
+    <div class="page-intro">
+      <h1>Two people, one document</h1>
+      <p>Type in either editor. The other side updates immediately. Take Bob offline to edit separately, then bring him back to merge the changes.</p>
+    </div>
+    <main class="collab-grid">
+      <section class="card"><h2>Alice</h2><div id="a"></div></section>
+      <section class="card"><h2>Bob</h2><div id="b"></div></section>
+      <section class="card collab-bar">
+        <div class="actions">
+          <button class="p" id="offline" type="button">Take Bob offline</button>
+          <button class="p" id="online" type="button">Bring Bob online</button>
+          <span id="state" role="status"></span>
+        </div>
+        <div id="presence" class="presence"></div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="/src/collab.ts"></script>
+</body>
+</html>

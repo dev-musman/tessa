@@ -1,0 +1,22 @@
+{
+  "name": "@dev-usma-07/server",
+  "version": "0.1.1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@dev-usma-07/collab": "workspace:*",
+    "@dev-usma-07/schema": "workspace:*",
+    "busboy": "^1.6.0",
+    "fflate": "^0.8.2",
+    "playwright-core": "^1.48.0",
+    "ws": "^8.18.0",
+    "@dev-usma-07/ai": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/busboy": "^1.5.4",
+    "@types/ws": "^8.5.12",
+    "pdfjs-dist": "^4.8.69"
+  }
+}
