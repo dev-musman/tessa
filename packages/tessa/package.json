@@ -1,6 +1,6 @@
 {
   "name": "@dev-usma-07/tessa",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "license": "Apache-2.0",
   "description": "Tessa: a complete WYSIWYG rich text editor in one package. Excel, Word, PDF and CSV import, Excel/Word export, tables, find & replace, comments, track changes, math, email HTML, React, Vue, Angular and Web Component.",
   "repository": { "type": "git", "url": "git+https://github.com/dev-musman/tessa.git", "directory": "packages/tessa" },

@@ -2,7 +2,7 @@
 
 A complete WYSIWYG rich text editor in one package: toolbar, tables, find and replace, comments, track changes, math, email HTML, and Excel, Word, PDF, and CSV files. Works with plain JavaScript, React, Vue, Angular, and Web Components. Built on ProseMirror and TypeScript.
 
-Current package version: **0.2.1**.
+Current package version: **0.2.2**.
 
 ```bash
 npm install @dev-usma-07/tessa

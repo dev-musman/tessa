@@ -1,6 +1,6 @@
 # Implementation status
 
-Current package release: `@dev-usma-07/tessa@0.2.1`. Some rows below are historical notes from earlier phases. Prefer [README.md](README.md), [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md), and the latest test run when a row disagrees with the current package.
+Current package release: `@dev-usma-07/tessa@0.2.2`. Some rows below are historical notes from earlier phases. Prefer [README.md](README.md), [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md), and the latest test run when a row disagrees with the current package.
 
 Statuses: Not started · In progress · Implemented · Tested · Verified (test evidence required) · Blocked.
 Evidence (all green at time of writing): `pnpm test` — **351 unit/integration tests in 32 files** (jsdom; server tests run in Node with a real HTTP/WebSocket server and real headless Chromium), `pnpm test:e2e` — **26 Playwright tests** (Chromium), `pnpm typecheck`, `pnpm lint`, `pnpm build`.

@@ -1,4 +1,8 @@
 # Changelog
+## @dev-usma-07/tessa 0.2.2
+- Angular: `IpsEditorComponent` is a standalone Ivy component. A clean Angular 19 consumer can run `ng build --configuration production` and use ngModel or reactive forms.
+- Paste options: the menu has a title, close button, and selected-option styling. Choosing an option hides the menu.
+
 ## @dev-usma-07/tessa 0.2.1
 - Toolbar groups follow a compact editing order: history, style, text, paragraph, insert, and view. The editing area, focus ring, popups, and status bar show the current block and formatting.
 - Preview page at `/preview.html` for sample replies, HTML output, rendered preview, paste checks, mentions, and the toolbar features enabled on that page. Local file attachments on the preview download from the browser. Find and review panels open below the toolbar.
