@@ -11,15 +11,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 24, cache: pnpm }
+        with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
       - run: pnpm build:packages
+      - name: Inspect generated package manifest
+        run: node -e "const p=require('./dist/packages/tessa/package.json'); if(p.name!=='@dev-usma-07/tessa'||!p.exports['./vue']||!p.exports['./react']||!p.exports['./angular']||!p.exports['./server']) process.exit(1); if(JSON.stringify(p).includes('workspace:')) process.exit(1); console.log(p.name+'@'+p.version, Object.keys(p.exports).join(' '))"
       - name: Packages are installable (tarball smoke)
         run: pnpm smoke:packages
+      - name: Angular production consumer build
+        run: pnpm smoke:angular
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -28,7 +32,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 24, cache: pnpm }
+        with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - run: pnpm test:e2e

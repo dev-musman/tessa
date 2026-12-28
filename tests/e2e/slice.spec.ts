@@ -79,7 +79,9 @@ test("plain-text TSV becomes an editable table; paste-options popup re-pastes as
   await paste(page, "", "a\tb\n1\t2\n");
   await expect(page.locator(".ProseMirror table")).toHaveCount(1);
   await paste(page, fx("google-docs/doc.html"));
-  await page.getByRole("button", { name: "Paste as plain text" }).click();
+  await expect(page.locator(".ue-paste-pop")).toBeVisible();
+  await page.getByRole("menuitemradio", { name: "Paste as plain text" }).click();
+  await expect(page.locator(".ue-paste-pop")).toHaveCount(0);
   await expect(page.locator(".ProseMirror h1")).toHaveCount(0);
 });
 

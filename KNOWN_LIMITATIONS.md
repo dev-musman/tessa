@@ -5,7 +5,7 @@
 - Exported CSS is browser-normalised (see ARCHITECTURE ADR 9).
 - Word list reconstruction relies on `mso-list` paragraphs; Word Online / Google-style `<ul>` lists use the generic path. List marker style detection covers decimal, alpha, roman, bullets.
 - Column widths are px only; `%` widths on cells are not preserved (table-level width is).
-- Email, source editor, HTML-fidelity mode, DOCX/PDF, collaboration, framework wrappers, backend, AI: not implemented.
+- Email, source editor, HTML-fidelity mode, DOCX/PDF, collaboration, framework wrappers, backend, and AI were added after the first slice. See the later sections in this file and [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for the current limits.
 - Mentions: the editor never notifies anyone; the host decides permissions/notifications after save. Renamed/deleted/inaccessible state only updates when the host calls `refreshMentions`. Mention export as a link requires a host-supplied http(s)/mailto/tel URL.
 - Media: images saved with a durable URL only; `blob:` previews are refused at save. Cancelled uploads remove their placeholder. Rotate/crop re-uploads a new asset (the old asset is not deleted; the host should garbage-collect via `getAssets()`). Rotate/crop needs same-origin or CORS-enabled image URLs. Compression/rotate/crop are untested in automation. SVG, HTML and executables are always rejected, even if the host allows them.
 - The XHR and presigned (S3/MinIO) adapters are thin helpers: no retry/backoff, no multipart/chunked upload for large files, and they have not been run against a real server.
@@ -40,7 +40,7 @@
 - PDF export is Chromium's print layout on the server (needs Chromium installed); it is not a Word-faithful pagination.
 - **Collaboration**: seeding is deterministic (concurrent seeders do not duplicate). Comments can be shared through the Y.Doc (`createYjsCommentStore`); suggestions travel with the text (they are marks). Two people replying to the *same* thread at the same instant → last writer wins. Multi-process scaling exists only behind the `RoomBus` interface and is tested with an in-memory bus, not Redis/NATS.
 - **Auth is the host's job**: `authorize` is mandatory but we ship no identity provider. `<img src="/api/assets/…">` needs cookie/signed-URL auth chosen by the host, since `<img>` cannot send bearer headers.
-- **Wrappers**: React/Vue/Angular wrappers tested under jsdom only (Angular via JIT TestBed, no AOT/ng-packagr build). Options are read once at mount.
+- **Wrappers**: React, Vue, and Angular wrappers have unit tests. Angular also has a consumer production `ng build` smoke test. Options are read once at mount.
 - **i18n**: es/fr/de/ar catalogues were written by us and have not been reviewed by native speakers; Arabic plural/RTL handling is tested mechanically, not visually. Editor *content* is never translated.
 - **AI**: tested only with a fake provider. Redaction is whatever the host supplies — we do not detect PII. Output quality, prompt-injection resistance of a real model, and cost controls are the host's responsibility (the document text is fenced as data in the reference prompt, which reduces but does not eliminate injection risk).
 - **Accessibility**: automated axe-core (WCAG 2.1 A/AA) only; no screen-reader testing (NVDA/JAWS/VoiceOver), no manual keyboard/zoom/contrast audit, no WCAG 2.2 AA claim. Colour pickers rely on the native `<input type=color>`.

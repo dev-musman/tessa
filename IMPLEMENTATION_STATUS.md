@@ -1,4 +1,7 @@
 # Implementation status
+
+Current package release: `@dev-usma-07/tessa@0.2.1`. Some rows below are historical notes from earlier phases. Prefer [README.md](README.md), [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md), and the latest test run when a row disagrees with the current package.
+
 Statuses: Not started · In progress · Implemented · Tested · Verified (test evidence required) · Blocked.
 Evidence (all green at time of writing): `pnpm test` — **351 unit/integration tests in 32 files** (jsdom; server tests run in Node with a real HTTP/WebSocket server and real headless Chromium), `pnpm test:e2e` — **26 Playwright tests** (Chromium), `pnpm typecheck`, `pnpm lint`, `pnpm build`.
 
@@ -45,7 +48,7 @@ Evidence (all green at time of writing): `pnpm test` — **351 unit/integration 
 | **Phase 6** Collaboration: Yjs + y-prosemirror plugin (`@dev-usma-07/collaboration`), cursors/presence (colour validated), per-user undo, read-only peers, offline edit + reconnect merge; transport `@dev-usma-07/collab` (y-websocket-compatible framing, reconnect/backoff, token via sub-protocol, no retry on auth close codes) | Tested | unit (in-process relay) + real WebSocket server test + two-editor E2E page (`collab.html`) |
 | Collab limits: frame/doc size, per-connection rate limit, join queueing during load, persistence via storage | Tested | |
 | Collab not covered: comments/suggestions/track changes, permissions per block, multi-process room sharding, history/revision UI | Not started | seed race documented in KNOWN_LIMITATIONS |
-| **Phase 7** Framework wrappers: `<ips-editor>` custom element (form-associated), React (`TessaView`), Vue 3 (`TessaView`) | Tested | 6 + 6 + 3 tests; Angular wrapper **Not built** (use the custom element) |
+| **Phase 7** Framework wrappers: `<ips-editor>` custom element (form-associated), React (`TessaView`), Vue 3 (`TessaView`) | Tested | React, Vue, and the custom element have unit tests. Angular is covered later in this file. |
 | Backend (`@dev-usma-07/server`): documents API with optimistic concurrency (ETag/If-Match, 409/428), revisions, upload with content sniffing, asset serving (CSP/nosniff), PDF export, test-email (explicit confirm header), AI proxy hook, collab rooms, CORS allow-list, rate limiting, size limits; mandatory `authorize` hook | Tested | 22 tests (real HTTP + WebSocket); memory + file storage only; **no S3/MinIO adapter, no database adapter** |
 | **Phase 8** i18n (`@dev-usma-07/i18n`): catalogues es/fr/de/ar, plurals, runtime locale switch, RTL | Tested | completeness/stale-key tests; **translations written by us and NOT reviewed by native speakers** |
 | AI assistant (`@dev-usma-07/ai`): explicit per-request consent, selection-only payload, redaction hook, context opt-in, streaming, cancel/timeout, proposal → accept/reject (single undo step), target-moved tracking, output sanitised (scripts/handlers/js links/tracking images), HTTP adapter (your backend holds the key) | Tested | 12 tests with a fake provider; **never run against a real model** |
@@ -65,7 +68,7 @@ Evidence (all green at time of writing): `pnpm test` — **351 unit/integration 
 | Storage adapters: SQLite (`node:sqlite`), S3-compatible (own SigV4, no SDK) | Tested | one contract suite over memory/file/SQLite/S3. S3 verified against an in-process fake S3 that re-computes every signature and against AWS's published SigV4 example; **not run against real S3/MinIO** |
 | AI provider backends (Anthropic Messages, OpenAI-compatible) behind `/api/ai/complete` | Tested with mocked HTTP | **never called a real model**; key never leaves the server, errors never echo provider bodies |
 | Imports: RTF (formatting, colours, fonts, tables, unicode), PDF (structure + bold/italic/links/lists/tables, pdf.js), legacy .doc and .xls (own OLE2/BIFF/WordDocument readers) | Tested | unit (real Apache POI files, 11 PDF layouts, fuzz) + E2E in 3 browsers; see KNOWN_LIMITATIONS for what is reported rather than imported |
-| Angular wrapper `@dev-usma-07/angular` (standalone `<ips-editor>`, ngModel/reactive forms) | Tested | Angular 19 TestBed (JIT, jsdom). AOT / ng-packagr build **not run** |
+| Angular wrapper `@dev-usma-07/angular` (standalone `<ips-editor>`, ngModel/reactive forms) | Tested | Angular 19 TestBed passes. `pnpm smoke:angular` runs a clean consumer `ng build --configuration production` and drives ngModel plus a reactive form in Chromium. |
 | Bundle splitting (docx, exceljs, pdf.js, katex, highlight.js, yjs, prosemirror in lazy/vendor chunks) | Verified by build | editor entry ≈ 60 kB + shared chunks (was one 1.2 MB chunk) |
 | Packaging (`pnpm build:packages`, tarball install smoke) + CI workflow | Package build/smoke Tested; CI file **not executed on GitHub** | `docs/PACKAGING.md` |
 | Playground configuration sidebar + plugin switchboard (theme, role, toolbar, status bar, read-only, spell-check, word limit, per-plugin toggles; persisted) | Tested | `review.spec.ts` |

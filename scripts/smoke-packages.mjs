@@ -52,6 +52,8 @@ export const bad: Check = "nope";
 const options = { plugins: [...extras().plugins, ...review().plugins], exportName: "report" };
 function App() { const [html, setHtml] = useState(""); return <><TessaView value={html} onChange={setHtml} onReady={(e) => { (window as any).editor = e; }} options={options} /><pre id="out">{html}</pre></>; }
 createRoot(document.getElementById("root")!).render(<App />);`);
+write("src/vue-check.ts", `import { TessaEditor, TessaView } from "@dev-usma-07/tessa/vue";
+export const same = TessaEditor === TessaView;`);
 write("index.html", `<!doctype html><html><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>`);
 run("npx tsc -p tsconfig.json"); run("npx tsc -p tsconfig.json --moduleResolution NodeNext --module NodeNext"); check(true, "TypeScript: declarations resolve (Bundler and NodeNext)");
 run("npx vite build --logLevel error"); check(true, "Vite production build");
@@ -84,5 +86,18 @@ try {
   check((await page.locator(".ProseMirror table table").count()) === 0, "Chromium: second file added after the first table");
   await pick("old.xls", fs.readFileSync(path.join(root, "fixtures", "legacy", "SimpleWithStyling.xls"))); await page.waitForFunction(() => document.querySelectorAll(".ProseMirror table").length >= 3); check(true, "Chromium: legacy .xls import");
   await page.waitForFunction(() => document.querySelector("#out").textContent.includes("Ink"), null, { timeout: 5000 }); check(true, "Chromium: React onChange receives the content"); /* change events are debounced */ check(!errors.length, "Chromium: no page errors " + errors.join("; "));
+
+  write("src/vue-main.ts", `import { createApp, h, ref } from "vue";
+import { TessaEditor } from "@dev-usma-07/tessa/vue";
+const html = ref("<p>Hello Vue</p>");
+createApp({ setup() { return () => h("div", [h(TessaEditor, { modelValue: html.value, "onUpdate:modelValue": (v: string) => { html.value = v; } }), h("pre", { id: "out" }, html.value)]); } }).mount("#app");`);
+  write("index.html", `<!doctype html><html><body><div id="app"></div><script type="module" src="/src/vue-main.ts"></script></body></html>`);
+  run("npx vite build --logLevel error"); check(true, "Vite Vue production build");
+  const vueErrors = []; page.removeAllListeners("pageerror"); page.on("pageerror", (e) => vueErrors.push(e.message));
+  await page.goto(`http://127.0.0.1:${srv.address().port}/`); await page.waitForSelector(".ue-toolbar");
+  check((await page.locator(".ProseMirror").textContent())?.includes("Hello Vue") === true, "Chromium: Vue editor rendered v-model content");
+  await page.locator(".ProseMirror").click(); await page.keyboard.press("End"); await page.keyboard.type("!");
+  await page.waitForFunction(() => document.querySelector("#out")?.textContent?.includes("Hello Vue!"), null, { timeout: 5000 });
+  check(true, "Chromium: Vue v-model updates after typing"); check(!vueErrors.length, "Chromium: Vue app has no page errors " + vueErrors.join("; "));
 } finally { await browser.close(); srv.close(); }
 fs.rmSync(dir, { recursive: true, force: true }); console.log("package smoke OK");

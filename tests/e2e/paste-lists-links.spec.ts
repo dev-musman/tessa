@@ -74,7 +74,9 @@ test("one Excel cell pastes as text; paste options replace the paste", async ({ 
   await page.keyboard.type("ab"); await paste(page, excelTable("<table><tr><td>Only cell</td></tr></table>"), "Only cell");
   await expect(page.locator(".ProseMirror table")).toHaveCount(0); await expect(page.locator(".ProseMirror p")).toHaveText("abOnly cell");
   await set(page, "<p></p>"); await page.locator(".ProseMirror").click(); await paste(page, EXCEL, "a\tb");
-  await page.getByRole("button", { name: "Paste as plain text" }).click(); await expect(page.locator(".ProseMirror table")).toHaveCount(0);
+  await expect(page.locator(".ue-paste-pop")).toBeVisible();
+  await page.getByRole("menuitemradio", { name: "Paste as plain text" }).click(); await expect(page.locator(".ProseMirror table")).toHaveCount(0);
+  await expect(page.locator(".ue-paste-pop")).toHaveCount(0);
 });
 
 for (const [name, tag, style] of [["Bulleted list", "ul", "disc"], ["Numbered list", "ol", "decimal"]] as const) test(`${name}: visible on pages with a CSS reset; Enter, Tab, Shift+Tab and leaving the list`, async ({ page }) => {

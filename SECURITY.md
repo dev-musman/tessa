@@ -6,7 +6,7 @@
 - Nothing is sent externally; no remote CSS/fonts/assets are fetched. Raw clipboard data is not persisted (playground stores only the saved document).
 - Tested: scripts, event handlers, `javascript:` links, `url()`/`expression`/`behavior` CSS, iframe, svg (unit + E2E).
 - Phase 3: link hrefs normalised and restricted (http/https/mailto/tel/#/relative + host-declared schemes); mention URLs vetted before storing and again on export; upload adapters must return http(s)/blob-free durable URLs (checked); file types allow-listed, SVG/HTML/executables always rejected; `blob:` URLs cannot be saved; all new node attributes pass the sanitiser allow-list on paste.
-- Not yet done: upload size is checked client-side only (the host backend must enforce limits), antivirus/content sniffing, SSRF/ZIP limits on the (not yet built) backend, ZIP/OOXML/XXE limits (no file import yet), size/depth/time limits for paste, CSP guidance, isolated rendering for full HTML documents, dependency audit, formal threat review.
+- Not yet done: upload size is checked client-side only (the host backend must enforce limits), antivirus/content sniffing, dependency audit, and a formal threat review. File import, paste size/depth limits, and an optional server package were added later; see the later sections and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
 
 ## Phase 4 (HTML / email modes)
 - Authoritative document is the **sanitised** HTML: DOMPurify (whole-document) + CSS AST policy (`@import`/`@keyframes` dropped, `@font-face` https/data-font only, unsafe selectors dropped) + URL policy; `<base>`, meta refresh, `<link>`, scripts, forms, svg removed.

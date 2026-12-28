@@ -1,12 +1,14 @@
 # Tessa
 
-A complete WYSIWYG rich text editor in one package: toolbar, tables, find & replace, comments, track changes, math, email HTML, and **Excel, Word, PDF and CSV files**. Works with plain JavaScript, React, Vue, Angular and Web Components. Built on ProseMirror and TypeScript.
+A complete WYSIWYG rich text editor in one package: toolbar, tables, find and replace, comments, track changes, math, email HTML, and Excel, Word, PDF, and CSV files. Works with plain JavaScript, React, Vue, Angular, and Web Components. Built on ProseMirror and TypeScript.
+
+Current package version: **0.2.1**.
 
 ```bash
 npm install @dev-usma-07/tessa
 ```
 
-There is nothing else to install and no CSS file to import.
+There is nothing else to install for the editor itself, and no CSS file to import. Install React, Vue, or Angular only when you use that entry point.
 
 ## Quick start
 
@@ -19,7 +21,7 @@ import { EditorUI, extras, review } from "@dev-usma-07/tessa";
 
 const ui = new EditorUI("#editor", {
   content: "<p>Hello</p>",
-  plugins: [...extras().plugins, ...review().plugins], // optional: find & replace, math, comments, …
+  plugins: [...extras().plugins, ...review().plugins],
 });
 
 ui.editor.on("change", ({ envelope }) => console.log(envelope.html));
@@ -58,15 +60,11 @@ const html = ref("<p>Hello</p>");
 </template>
 ```
 
-`TessaView` is the same component. `v-model` is the HTML. Other props: `read-only`, `toolbar`, `status-bar`, `placeholder`, `min-height`, `max-height`, `toolbar-buttons` (for example `['bold','italic','insertLink']`), and `options` for upload, mentions and plugins. Events: `change`, `focus`, `blur`, `ready` (the editor instance) and `error`. The component exposes `editor`. Styles are injected automatically; there is no separate CSS import.
-
-To try the editor before installing it in an app, run the repository playground and open `/preview.html`.
-
-Uploads need a host adapter (`options.media`). Without one, images can still be inserted from a safe URL. The editor sanitises pasted and loaded HTML, but the application must sanitise HTML again before it is stored or shown to other people.
+`TessaView` is the same component. `v-model` is the HTML. Other props: `read-only`, `toolbar`, `status-bar`, `placeholder`, `min-height`, `max-height`, `toolbar-buttons` (for example `['bold','italic','insertLink']`), and `options` for upload, mentions, and plugins. Events: `change`, `focus`, `blur`, `ready`, and `error`.
 
 ### Angular
 
-`IpsEditorComponent` from `@dev-usma-07/tessa/angular` is a standalone component that works with `ngModel` and reactive forms. It is compiled at run time, so add `import "@angular/compiler";` as the first line of `main.ts`.
+`IpsEditorComponent` from `@dev-usma-07/tessa/angular` is a standalone component. It works with `ngModel` and reactive forms, including a production `ng build`.
 
 ### Web Component
 
@@ -83,8 +81,8 @@ The toolbar has an **Import** button and an **Export** menu. The same is availab
 await ui.importFile(file);        // .xlsx .xlsm .xls .csv .tsv .docx .doc .rtf .pdf .md .html .txt
 await ui.exportFile("xlsx");      // downloads; also "docx", "csv", "markdown", "html"
 
-const { data, report } = await ui.editor.exportAs("xlsx"); // bytes, to upload or store
-console.log(report.issues);                                // anything that could not be carried over
+const { data, report } = await ui.editor.exportAs("xlsx");
+console.log(report.issues);
 ```
 
 | | Import | Export |
@@ -93,13 +91,11 @@ console.log(report.issues);                                // anything that coul
 | `.csv` / `.tsv` | yes | `.csv` |
 | `.xls` (Excel 97–2003) | yes | no, save as `.xlsx` |
 
-Carried both ways: numbers, dates and number formats, formulas, merged cells, fonts, colours, borders, alignment, column widths, row heights, links, pictures and multiple sheets (each sheet is a heading followed by a table).
-
-Good to know:
+Carried both ways: numbers, dates and number formats, formulas, merged cells, fonts, colours, borders, alignment, column widths, row heights, links, pictures, and multiple sheets (each sheet is a heading followed by a table).
 
 - Excel export contains the document's **tables**. Text outside tables is not included; use Word export for that.
-- Formulas are kept but **not calculated in the editor**. Excel recalculates them when it opens the file. If you add, move or delete rows or columns in the editor, formula references are not adjusted.
-- Charts, comments, conditional formatting, filters, data validation and macros are not imported.
+- Formulas are kept but **not calculated in the editor**. Excel recalculates them when it opens the file.
+- Charts, comments, conditional formatting, filters, data validation, and macros are not imported.
 - Importing PDF in the browser needs the pdf.js worker: `configurePdfImport({ workerSrc })`.
 
 Hide the buttons with `fileMenu: false`; set the download name with `exportName: "report"`.
@@ -118,7 +114,7 @@ Hide the buttons with `fileMenu: false`; set the download name with `exportName:
 
 ## Node server (optional)
 
-`@dev-usma-07/tessa/server` has document storage, uploads, collaboration rooms and PDF export. PDF export also needs `npm install playwright-core` and a Chromium browser.
+`@dev-usma-07/tessa/server` has document storage, uploads, collaboration rooms, and PDF export. PDF export also needs `npm install playwright-core` and a Chromium browser.
 
 ## License
 

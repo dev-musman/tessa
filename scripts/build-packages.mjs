@@ -30,7 +30,7 @@ const rawCss = { name: "raw-css", setup(b) {
   b.onLoad({ filter: /.*/, namespace: "raw-css" }, (a) => ({ contents: `export default ${JSON.stringify(fs.readFileSync(a.path, "utf8"))}`, loader: "js" }));
 } };
 const common = (dir, entries, dest) => ({ entryPoints: Object.fromEntries(Object.entries(entries).map(([k, v]) => [k === "." ? "index" : k.slice(2), path.join(dir, v)])), outdir: dest, bundle: true, format: "esm", platform: "neutral", mainFields: ["module", "main"], target: "es2022", sourcemap: true, minify: false, logLevel: "warning", loader: { ".css": "text" } });
-const manifestBase = (pj, d) => ({ name: pj.name, version: pj.version, description: pj.description ?? `${pj.name} — part of the Tessa SDK`, ...(pj.keywords ? { keywords: pj.keywords } : {}), license: pj.license ?? "Apache-2.0", type: "module", main: "./index.js", module: "./index.js", types: "./index.d.ts", repository: { type: "git", url: "git+https://github.com/wajahatalamips/Tessa.git", directory: `packages/${d}` }, homepage: "https://github.com/wajahatalamips/Tessa#readme", sideEffects: false });
+const manifestBase = (pj, d) => ({ name: pj.name, version: pj.version, description: pj.description ?? `${pj.name} — part of the Tessa SDK`, ...(pj.keywords ? { keywords: pj.keywords } : {}), license: pj.license ?? "Apache-2.0", type: "module", main: "./index.js", module: "./index.js", types: "./index.d.ts", repository: { type: "git", url: "git+https://github.com/dev-musman/tessa.git", directory: `packages/${d}` }, homepage: "https://github.com/dev-musman/tessa#readme", bugs: { url: "https://github.com/dev-musman/tessa/issues" }, engines: { node: ">=22" }, sideEffects: false });
 function finish(d, dest, manifest) {
   for (const f of ["LICENSE", "NOTICE"]) fs.copyFileSync(path.join(root, f), path.join(dest, f));
   const own = path.join(root, "packages", d, "README.md"); fs.copyFileSync(fs.existsSync(own) ? own : path.join(root, "README.md"), path.join(dest, "README.md"));
@@ -93,4 +93,9 @@ async function buildBundle(d) {
 }
 
 for (const d of pkgs) await (readPkg(d).bundle ? buildBundle(d) : buildSplit(d));
+for (const file of [path.join(out, "angular", "index.d.ts"), path.join(out, "tessa", "types", "angular", "index.d.ts")]) {
+  if (!fs.existsSync(file)) continue;
+  const dts = fs.readFileSync(file, "utf8");
+  if (!/export declare class IpsEditorComponent/.test(dts) || !dts.includes("ɵcmp") || !/\btrue\b/.test(dts)) throw new Error(`${path.relative(root, file)} must declare IpsEditorComponent as a standalone Angular component`);
+}
 fs.rmSync(typesTmp, { recursive: true, force: true });

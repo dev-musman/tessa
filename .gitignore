@@ -4,11 +4,15 @@ dist
 test-results
 playwright-report
 artifacts
+coverage
 .env
 .env.*
+.npmrc
+*.tgz
 *.tsbuildinfo
 .turbo
 .DS_Store
+Thumbs.db
 # compiled output must never be committed
 packages/*/src/**/*.js
 apps/*/src/**/*.js

@@ -91,7 +91,7 @@ export class EditorUI {
   private el: HTMLElement; private offs: (() => void)[] = []; private btns = new Map<string, HTMLButtonElement>();
   private tableBar: HTMLElement; private status: HTMLElement; private pop: HTMLElement | null = null; private popTimer: any;
   private imageBar!: HTMLElement; private uploadsBar!: HTMLElement; private pop2: HTMLElement | null = null; private fileInput: HTMLInputElement | null = null; private activeMentionId = "";
-  private selects: Record<string, HTMLSelectElement> = {}; private colors: Record<string, HTMLInputElement> = {};
+  private selects: Record<string, HTMLSelectElement> = {}; private colors: Record<string, HTMLInputElement> = {}; private pasteApplying = false;
 
   private defaultBlank = false;
   private tr: Translator;
@@ -125,7 +125,7 @@ export class EditorUI {
     this.offs.push(this.editor.on("linkClick", ({ href, pos }) => this.showLinkPopup(href, pos)), this.editor.on("selectionChange", () => { const s = this.editor.view.state.selection, r = this.linkRange; if (r && (this.editor.doc !== r.doc || s.from < r.from || s.to > r.to)) this.hideLinkPopup(); }));
     document.addEventListener("mousedown", this.onOutside);
     this.offs.push(this.editor.on("selectionChange", () => this.refresh()), this.editor.on("change", () => this.refresh()));
-    if (opts.showPasteOptions !== false) this.offs.push(this.editor.on("paste", ({ report }) => this.showPastePopup(report)));
+    if (opts.showPasteOptions !== false) this.offs.push(this.editor.on("paste", ({ report }) => { if (!this.pasteApplying) this.showPastePopup(report); }));
     this.editor.getPlugin<any>("math")?.setEditHandler((cur: any) => this.openMathDialog(cur));
     this.editor.view.dom.setAttribute("role", "textbox"); this.editor.view.dom.setAttribute("aria-multiline", "true");
     this.ensureStops = [bar, this.tableBar, this.imageBar].map((b) => this.roving(b));
@@ -329,7 +329,7 @@ export class EditorUI {
   private placePop(p: HTMLElement, anchor: HTMLElement) {
     const box = this.el.getBoundingClientRect(), a = anchor.getBoundingClientRect();
     const width = p.offsetWidth, height = p.offsetHeight;
-    let left = Math.max(8, Math.min(a.left - box.left, box.width - width - 8));
+    const left = Math.max(8, Math.min(a.left - box.left, box.width - width - 8));
     let top = a.bottom - box.top + 4;
     if (a.bottom + height + 8 > window.innerHeight && a.top - height - 4 > 0) top = a.top - box.top - height - 4;
     const maxTop = Math.max(8, window.innerHeight - box.top - height - 8);
@@ -366,7 +366,7 @@ export class EditorUI {
     this.el.append(i); i.click();
   }
   private linkPop: HTMLElement | null = null; private linkRange: { from: number; to: number; doc: unknown } | null = null;
-  private onOutside = (e: MouseEvent) => { if (this.linkPop && !this.linkPop.contains(e.target as Node) && !(e.target as Element).closest?.(".ue-content a[href]")) this.hideLinkPopup(); if (this.colorPop && !this.colorPop.contains(e.target as Node) && !(e.target as Element).closest?.("[data-kind]")) this.hideColorPop(); };
+  private onOutside = (e: MouseEvent) => { if (this.linkPop && !this.linkPop.contains(e.target as Node) && !(e.target as Element).closest?.(".ue-content a[href]")) this.hideLinkPopup(); if (this.colorPop && !this.colorPop.contains(e.target as Node) && !(e.target as Element).closest?.("[data-kind]")) this.hideColorPop(); if (this.pop && !this.pop.contains(e.target as Node)) this.hidePastePopup(); };
   private hideLinkPopup() { this.linkPop?.remove(); this.linkPop = null; this.linkRange = null; }
   /** Options for the clicked link: open, edit, copy, remove. */
   private showLinkPopup(href: string, pos: number) {
@@ -492,19 +492,28 @@ export class EditorUI {
     const full = this.el.classList.contains("ue-fullscreen") ? t.t("Fullscreen") : "";
     this.status.textContent = [block + (marks ? " · " + marks : ""), words, t.t("{n} characters", { n: ed.getCharacterCount() }), t.t("{n} min read", { n: Math.max(1, Math.round(w / 200)) }), ...(sel ? [t.t("{n} selected", { n: nsel })] : []), ...(full ? [full] : []), t.t(ed.isDirty ? "Unsaved changes" : "All changes saved")].join(" · ");
   }
+  private hidePastePopup() { this.pop?.remove(); this.pop = null; clearTimeout(this.popTimer); }
   private showPastePopup(report: FidelityReport) {
-    this.pop?.remove(); clearTimeout(this.popTimer);
+    this.hidePastePopup();
     const p = (this.pop = document.createElement("div")); p.className = "ue-paste-pop"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", this.tr.t("Paste options"));
-    const src = document.createElement("small"); src.textContent = this.tr.t("Source: {source} · {n} notice(s)", { source: report.source, n: report.unsupported.length + report.unavailable.length }); p.appendChild(src);
+    const head = document.createElement("div"); head.className = "ue-paste-head";
+    const title = document.createElement("strong"); title.textContent = this.tr.t("Paste options");
+    const close = document.createElement("button"); close.className = "ue-btn ue-paste-close"; close.type = "button"; close.setAttribute("aria-label", this.tr.t("Close")); close.textContent = "×";
+    close.addEventListener("click", () => this.hidePastePopup());
+    head.append(title, close);
+    const src = document.createElement("small"); src.textContent = this.tr.t("Source: {source} · {n} notice(s)", { source: report.source, n: report.unsupported.length + report.unavailable.length });
+    const list = document.createElement("div"); list.className = "ue-paste-list"; list.setAttribute("role", "menu");
     for (const [mode, label] of PASTE_LABELS) {
-      const b = document.createElement("button"); b.className = "ue-btn"; b.type = "button"; b.textContent = this.tr.t(label); b.setAttribute("aria-pressed", String(mode === report.mode));
-      b.addEventListener("click", () => { const r = this.editor.repasteAs(mode); if (r) this.showPastePopup(r); });
-      p.appendChild(b);
+      const b = document.createElement("button"); b.className = "ue-paste-item"; b.type = "button"; b.setAttribute("role", "menuitemradio"); b.setAttribute("aria-checked", String(mode === report.mode));
+      b.textContent = this.tr.t(label);
+      b.addEventListener("click", () => { this.pasteApplying = true; try { this.editor.repasteAs(mode); } finally { this.pasteApplying = false; this.hidePastePopup(); this.editor.focus(); } });
+      list.appendChild(b);
     }
+    p.append(head, src, list);
     this.el.style.position = "relative"; this.el.appendChild(p);
-    this.popTimer = setTimeout(() => p.remove(), 12000);
-    p.addEventListener("keydown", (e) => { if (e.key === "Escape") p.remove(); });
+    this.popTimer = setTimeout(() => this.hidePastePopup(), 12000);
+    p.addEventListener("keydown", (e) => { if (e.key === "Escape") this.hidePastePopup(); });
   }
-  destroy() { document.removeEventListener("mousedown", this.onOutside); document.removeEventListener("keydown", this.onFullKey); this.toggleFullscreen(false); this.hideColorPop(); this.hideLinkPopup(); this.findUi?.destroy(); this.emojiUi?.destroy(); this.symbolUi?.destroy(); this.sourceUi?.destroy(); this.picker?.destroy(); this.panel?.destroy(); this.editor.view.dom.removeEventListener("keydown", this.onKey); this.pop2?.remove(); this.fileInput?.remove(); this.offs.forEach((o) => o()); clearTimeout(this.popTimer); this.editor.destroy(); this.el.remove(); }
+  destroy() { document.removeEventListener("mousedown", this.onOutside); document.removeEventListener("keydown", this.onFullKey); this.toggleFullscreen(false); this.hideColorPop(); this.hideLinkPopup(); this.hidePastePopup(); this.findUi?.destroy(); this.emojiUi?.destroy(); this.symbolUi?.destroy(); this.sourceUi?.destroy(); this.picker?.destroy(); this.panel?.destroy(); this.editor.view.dom.removeEventListener("keydown", this.onKey); this.pop2?.remove(); this.fileInput?.remove(); this.offs.forEach((o) => o()); clearTimeout(this.popTimer); this.editor.destroy(); this.el.remove(); }
 }
 export { Tessa };
