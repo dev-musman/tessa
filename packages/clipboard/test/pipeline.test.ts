@@ -142,6 +142,16 @@ describe("paste modes", () => {
 
 describe("htmlToDoc", () => { it("roundtrips", () => expect(htmlToDoc("<p>x</p>").textContent).toBe("x")); });
 
+describe("collapse toggles", () => {
+  it("keeps a +N more button and the hidden values it reveals", () => {
+    const r = processClipboard(htmlPayload('<table><tr><td>A. H02.62 B. L70.0 <span style="display:none">C. L20.9 D. L30.0</span> <button type="button" title="C. L20.9 D. L30.0">+2 more</button></td></tr></table>'));
+    if (r.kind !== "html") throw new Error("no html");
+    expect(r.html).toContain("+2 more");
+    expect(r.html).toContain('data-ue-more="C. L20.9 D. L30.0"');
+    expect(parse(r.html).textContent).toContain("+2 more");
+  });
+});
+
 describe("regression: computed rgb() colours (Chrome/Gmail/web pastes)", () => {
   it("keeps the whole rgb() value for text and cell backgrounds", () => {
     const r = processClipboard(htmlPayload('<table><tr><td style="background: rgb(224, 231, 255) none repeat scroll 0% 0%">x</td></tr></table><p style="background-color: rgb(1, 2, 3)"><span style="background-color: rgb(224, 231, 255)">y</span></p>'));

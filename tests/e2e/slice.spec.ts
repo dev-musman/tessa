@@ -85,6 +85,33 @@ test("plain-text TSV becomes an editable table; paste-options popup re-pastes as
   await expect(page.locator(".ProseMirror h1")).toHaveCount(0);
 });
 
+test("fullscreen still covers the window after a paste, and a wide table can scroll", async ({ page }) => {
+  await paste(page, '<table style="width:1400px"><tr><td>+2 more</td><td>Bill</td><td>DOS</td><td>Visit</td><td>Procedure</td><td>Diagnosis</td><td>Payer name that is long</td><td>Charges</td></tr><tr><td>Eyal, Avihay</td><td>BL-046273</td><td>23-Dec-26</td><td>New Patient, Initial Visit</td><td>99204</td><td>A. H02.62</td><td>Aetna</td><td>$197.64</td></tr></table>');
+  await expect(page.locator(".ProseMirror table")).toHaveCount(1);
+  await page.getByRole("button", { name: "Fullscreen" }).click();
+  const box = await page.locator(".ue-root").first().evaluate((el) => { const r = el.getBoundingClientRect(); return { position: getComputedStyle(el).position, top: r.top, left: r.left, width: r.width, height: r.height, vw: innerWidth, vh: innerHeight }; });
+  expect(box.position).toBe("fixed");
+  expect(box.top).toBeLessThanOrEqual(1);
+  expect(box.left).toBeLessThanOrEqual(1);
+  expect(box.width).toBeGreaterThanOrEqual(box.vw - 2);
+  expect(box.height).toBeGreaterThanOrEqual(box.vh - 2);
+  await expect(page.locator(".ue-toolbar")).toBeVisible();
+  const wrap = page.locator(".ProseMirror .tableWrapper");
+  await expect(wrap).toBeVisible();
+  expect(await wrap.evaluate((el) => el.scrollWidth > el.clientWidth + 8 || getComputedStyle(el).overflowX === "auto")).toBe(true);
+  await page.keyboard.press("Escape");
+});
+
+test("clicking +N more expands the hidden values and a second click collapses them", async ({ page }) => {
+  await paste(page, '<p>A. H02.62 B. L70.0 <button title="C. L20.9 D. L30.0">+2 more</button></p>');
+  const more = page.locator(".ProseMirror [data-ue-more]");
+  await expect(more).toHaveText("+2 more");
+  await more.click();
+  await expect(page.locator(".ProseMirror")).toContainText("C. L20.9 D. L30.0");
+  await page.locator(".ProseMirror [data-ue-more]").click();
+  await expect(page.locator(".ProseMirror [data-ue-more]")).toHaveText("+2 more");
+});
+
 test("toolbar reflects selection and keeps focus", async ({ page }) => {
   await page.keyboard.type("hello world");
   await page.keyboard.press("Control+A");

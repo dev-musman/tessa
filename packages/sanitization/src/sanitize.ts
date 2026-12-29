@@ -14,7 +14,7 @@ const ALLOWED_ATTR = [
   "lang", "start", "type", "class", "bgcolor", "color", "face", "size", "border", "cellpadding", "cellspacing", "span",
   "data-colwidth", "data-ue-formula", "data-ue-value", "data-sheets-value", "data-sheets-formula", "x:num", "x:fmla", "id",
   "data-ue-list-style", "data-mention-id", "data-mention-type", "data-mention-trigger", "data-mention-url", "data-mention-meta", "data-mention-status", "data-asset-id", "data-ue-attachment", "data-ue-embed", "data-ue-align", "data-name", "data-size", "data-mime", "download",
-  "data-ue-task", "data-ue-comment", "data-ue-suggest", "data-ue-id", "data-ue-author", "data-ue-at", "data-ue-gallery", "data-language", "data-ue-math", "data-ue-display", "controls", "preload",
+  "data-ue-task", "data-ue-comment", "data-ue-suggest", "data-ue-id", "data-ue-author", "data-ue-at", "data-ue-gallery", "data-language", "data-ue-math", "data-ue-display", "data-ue-more", "data-ue-more-label", "data-ue-more-open", "controls", "preload",
 ];
 
 /** Sanitise an HTML string using DOMPurify with additional CSS/URL policy. Works in browsers and jsdom. */

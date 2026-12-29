@@ -118,7 +118,7 @@ export class EditorUI {
     this.buildImageBar();
     if (this.editor.mentions) this.offs.push(this.editor.on("mentionState", (s) => this.renderMentions(s)));
     if (this.editor.media) this.offs.push(this.editor.on("upload", () => this.renderUploads()));
-    this.editor.view.dom.addEventListener("keydown", this.onKey); document.addEventListener("keydown", this.onFullKey);
+    this.editor.view.dom.addEventListener("keydown", this.onKey); this.editor.view.dom.addEventListener("click", this.onMoreClick); document.addEventListener("keydown", this.onFullKey, true);
     // keep the editor selection: never let toolbar controls steal focus on mousedown
     const keep = (e: Event) => { const t = e.target as HTMLElement; if (!/^(SELECT|INPUT|OPTION)$/.test(t.tagName)) e.preventDefault(); };
     bar.addEventListener("mousedown", keep); this.tableBar.addEventListener("mousedown", keep);
@@ -246,7 +246,7 @@ export class EditorUI {
   private opts: UIOptions; private sourceBtn: HTMLElement | null = null; private reviewUi: ReturnType<typeof createReviewPanel> | null = null; private reviewBtn: HTMLElement | null = null;
   private toggleReview() {
     const ed = this.editor; const track = ed.getPlugin<any>("track-changes");
-    this.reviewUi ??= createReviewPanel(ed, { comments: ed.getPlugin<any>("comments"), track, revisions: ed.getPlugin<any>("revisions"), author: () => this.opts.author ?? "Anonymous" }, this.tr, this.el.querySelector(".ue-body") as HTMLElement, () => this.reviewBtn?.setAttribute("aria-pressed", "false"));
+    this.reviewUi ??= createReviewPanel(ed, { comments: ed.getPlugin<any>("comments"), track, revisions: ed.getPlugin<any>("revisions"), author: () => this.opts.author ?? "Anonymous" }, this.tr, this.el, () => this.reviewBtn?.setAttribute("aria-pressed", "false"));
     if (this.reviewUi.visible) this.reviewUi.hide(); else { this.reviewUi.open(); this.placeSidePanel(this.reviewUi.panel); this.reviewBtn?.setAttribute("aria-pressed", "true"); }
   }
   private buildExtras(grp: HTMLElement) {
@@ -288,7 +288,8 @@ export class EditorUI {
     });
   }
   private onKey = (e: KeyboardEvent) => { if (e.key === "Escape") this.hideLinkPopup(); if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f" && this.findApi()) { e.preventDefault(); this.toggleFind(); return; } if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); this.openLinkDialog(); } };
-  private onFullKey = (e: KeyboardEvent) => { if (e.key === "Escape" && this.el.classList.contains("ue-fullscreen") && !document.querySelector(".ue-dialog-back")) { this.toggleFullscreen(false); this.editor.focus(); } };
+  private overlayOpen() { return !!(document.querySelector(".ue-dialog-back, .ue-mention-pop, .ue-paste-pop, .ue-link-pop") || this.el.querySelector(".ue-pop:not([hidden]), .ue-panel:not([hidden])") || this.sourceUi?.visible); }
+  private onFullKey = (e: KeyboardEvent) => { if (e.key === "Escape" && this.el.classList.contains("ue-fullscreen") && !this.overlayOpen()) { this.toggleFullscreen(false); this.editor.focus(); } };
   private actionBtn(label: string, title: string, run: (b: HTMLButtonElement) => void) {
     const b = el("button", { type: "button", class: "ue-btn" }); this.setGlyph(b, label, title); b.title = title; b.setAttribute("aria-label", title); b.addEventListener("click", () => run(b)); return b;
   }
@@ -301,7 +302,26 @@ export class EditorUI {
   /** Change the editing area height after mount. */
   setSize(size: { minHeight?: number | string; maxHeight?: number | string }) { this.opts.minHeight = size.minHeight ?? this.opts.minHeight; this.opts.maxHeight = size.maxHeight ?? this.opts.maxHeight; this.applySize(); }
   private fullBtn: HTMLButtonElement | null = null;
-  toggleFullscreen(on = !this.el.classList.contains("ue-fullscreen")) { this.el.classList.toggle("ue-fullscreen", on); this.fullBtn?.setAttribute("aria-pressed", String(on)); document.documentElement.classList.toggle("ue-fullscreen-lock", on); this.refresh(); }
+  toggleFullscreen(on = !this.el.classList.contains("ue-fullscreen")) { if (on) this.el.style.removeProperty("position"); this.el.classList.toggle("ue-fullscreen", on); this.fullBtn?.setAttribute("aria-pressed", String(on)); document.documentElement.classList.toggle("ue-fullscreen-lock", on); this.refresh(); }
+  private onMoreClick = (e: MouseEvent) => {
+    const hit = (e.target as HTMLElement | null)?.closest?.("[data-ue-more]") as HTMLElement | null;
+    if (!hit || this.opts.readOnly) return;
+    const extra = hit.getAttribute("data-ue-more") ?? "";
+    if (!extra) return;
+    e.preventDefault(); e.stopPropagation();
+    const view = this.editor.view; const schema = view.state.schema; const type = schema.marks.collapse; if (!type) return;
+    let pos = 0; try { pos = view.posAtDOM(hit, 0); } catch { return; }
+    const $pos = view.state.doc.resolve(Math.min(pos, view.state.doc.content.size));
+    const marks = $pos.marksAcross(view.state.doc.resolve(Math.min(pos + 1, view.state.doc.content.size))) ?? $pos.marks();
+    const mark = type.isInSet(marks) ?? type.isInSet($pos.nodeAfter?.marks ?? []) ?? type.isInSet($pos.nodeBefore?.marks ?? []);
+    if (!mark) return;
+    let from = pos, to = pos;
+    view.state.doc.nodesBetween(Math.max(0, pos - 80), Math.min(view.state.doc.content.size, pos + 80), (n, p) => { if (n.isText && type.isInSet(n.marks)?.attrs.extra === mark.attrs.extra && type.isInSet(n.marks)?.attrs.label === mark.attrs.label) { from = Math.min(from, p); to = Math.max(to, p + n.nodeSize); } });
+    if (to <= from) return;
+    const open = !mark.attrs.open; const text = open ? mark.attrs.extra : (mark.attrs.label || hit.getAttribute("data-ue-more-label") || "+ more");
+    view.dispatch(view.state.tr.replaceWith(from, to, schema.text(text, [type.create({ ...mark.attrs, open })])));
+    this.editor.focus();
+  };
   private colorPop: HTMLElement | null = null; private colorSaved: { from: number; to: number } | null = null;
   private colorButton(kind: "color" | "highlight") {
     const title = kind === "color" ? "Text color" : "Highlight color";
@@ -450,10 +470,9 @@ export class EditorUI {
   private renderMentions(s: MentionState) {
     const dom = this.editor.view.dom as HTMLElement;
     if (!s.open) { this.pop2?.remove(); this.pop2 = null; dom.setAttribute("aria-expanded", "false"); dom.removeAttribute("aria-activedescendant"); return; }
-    if (!this.pop2) { this.pop2 = el("div", { class: "ue-mention-pop" }); this.pop2.id = "ue-mention-list-" + Math.random().toString(36).slice(2, 8); this.pop2.setAttribute("role", "listbox"); this.pop2.setAttribute("aria-label", this.tr.t("Suggestions")); this.pop2.addEventListener("mousedown", (e) => e.preventDefault()); document.body.append(this.pop2); }
+    if (!this.pop2) { this.pop2 = el("div", { class: "ue-mention-pop" }); this.pop2.id = "ue-mention-list-" + Math.random().toString(36).slice(2, 8); this.pop2.setAttribute("role", "listbox"); this.pop2.setAttribute("aria-label", this.tr.t("Suggestions")); this.pop2.addEventListener("mousedown", (e) => e.preventDefault()); this.el.append(this.pop2); }
     const pop = this.pop2; pop.replaceChildren();
     dom.setAttribute("aria-haspopup", "listbox"); dom.setAttribute("aria-expanded", "true"); dom.setAttribute("aria-controls", pop.id);
-    try { const c = this.editor.view.coordsAtPos(s.from); pop.style.left = Math.max(4, Math.min(c.left, window.innerWidth - 370)) + "px"; pop.style.top = c.bottom + 4 + "px"; } catch { /* no layout */ }
     s.items.forEach((e: MentionEntity, i) => {
       const id = pop.id + "-o" + i; const row = el("div", { class: "ue-mention-item", id }); row.setAttribute("role", "option"); row.setAttribute("aria-selected", String(i === s.selected));
       const av = e.avatar ? el("img", { class: "ue-avatar", alt: "", src: e.avatar } as any) : el("span", { class: "ue-avatar" }, initials(e.label)); av.setAttribute("aria-hidden", "true");
@@ -465,6 +484,13 @@ export class EditorUI {
     const status = (t: string) => { const d = el("div", { class: "ue-mention-status" }, t); pop.append(d); };
     if (s.loading) status(this.tr.t("Searching…")); else if (s.error) status(this.tr.t("Search failed: {message}", { message: s.error })); else if (s.searched && !s.items.length) status(this.tr.t("No matches"));
     if (s.hasMore) { const b = el("button", { type: "button", class: "ue-btn" }, this.tr.t(s.loadingMore ? "Loading…" : "Load more")); b.addEventListener("mousedown", (ev) => { ev.preventDefault(); this.editor.mentions!.loadMore(); }); pop.append(b); }
+    try {
+      const c = this.editor.view.coordsAtPos(s.from); const width = pop.offsetWidth || 260; const height = pop.offsetHeight || 200;
+      pop.style.left = Math.max(4, Math.min(c.left, window.innerWidth - width - 8)) + "px";
+      let top = c.bottom + 4;
+      if (top + height > window.innerHeight - 8 && c.top - height - 4 > 8) top = c.top - height - 4;
+      pop.style.top = Math.max(8, Math.min(top, window.innerHeight - height - 8)) + "px";
+    } catch { /* no layout */ }
     this.activeMentionId = pop.id;
   }
   private refresh() {
@@ -510,10 +536,10 @@ export class EditorUI {
       list.appendChild(b);
     }
     p.append(head, src, list);
-    this.el.style.position = "relative"; this.el.appendChild(p);
+    this.el.appendChild(p);
     this.popTimer = setTimeout(() => this.hidePastePopup(), 12000);
     p.addEventListener("keydown", (e) => { if (e.key === "Escape") this.hidePastePopup(); });
   }
-  destroy() { document.removeEventListener("mousedown", this.onOutside); document.removeEventListener("keydown", this.onFullKey); this.toggleFullscreen(false); this.hideColorPop(); this.hideLinkPopup(); this.hidePastePopup(); this.findUi?.destroy(); this.emojiUi?.destroy(); this.symbolUi?.destroy(); this.sourceUi?.destroy(); this.picker?.destroy(); this.panel?.destroy(); this.editor.view.dom.removeEventListener("keydown", this.onKey); this.pop2?.remove(); this.fileInput?.remove(); this.offs.forEach((o) => o()); clearTimeout(this.popTimer); this.editor.destroy(); this.el.remove(); }
+  destroy() { document.removeEventListener("mousedown", this.onOutside); document.removeEventListener("keydown", this.onFullKey, true); this.editor.view.dom.removeEventListener("click", this.onMoreClick); this.toggleFullscreen(false); this.hideColorPop(); this.hideLinkPopup(); this.hidePastePopup(); this.findUi?.destroy(); this.emojiUi?.destroy(); this.symbolUi?.destroy(); this.sourceUi?.destroy(); this.picker?.destroy(); this.panel?.destroy(); this.editor.view.dom.removeEventListener("keydown", this.onKey); this.pop2?.remove(); this.fileInput?.remove(); this.offs.forEach((o) => o()); clearTimeout(this.popTimer); this.editor.destroy(); this.el.remove(); }
 }
 export { Tessa };

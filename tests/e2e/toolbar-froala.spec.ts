@@ -53,6 +53,29 @@ test("keyboard shortcuts format, undo, redo and open the link dialog", async ({ 
 test("fullscreen fills the window and Escape leaves it; image URL insert refuses javascript", async ({ page }) => {
   await page.getByRole("button", { name: "Fullscreen" }).click();
   await expect(page.locator(".ue-root").first()).toHaveClass(/ue-fullscreen/);
+  expect(await page.locator(".ue-root").first().evaluate((el) => getComputedStyle(el).position)).toBe("fixed");
+  await page.locator(".ProseMirror").first().click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type(" @joh");
+  const list = page.getByRole("listbox", { name: "Suggestions" });
+  await expect(list).toBeVisible();
+  await expect(list.getByRole("option").first()).toContainText("John Smith");
+  const mentionBox = await list.evaluate((el) => { const r = el.getBoundingClientRect(); return { visible: r.width > 0 && r.height > 40, inView: r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1 }; });
+  expect(mentionBox.visible).toBe(true);
+  expect(mentionBox.inView).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(list).toHaveCount(0);
+  await expect(page.locator(".ue-root").first()).toHaveClass(/ue-fullscreen/);
+  await page.keyboard.press("Control+f");
+  await expect(page.getByRole("search", { name: "Find and replace" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("search", { name: "Find and replace" })).toBeHidden();
+  await expect(page.locator(".ue-root").first()).toHaveClass(/ue-fullscreen/);
+  await page.getByRole("button", { name: "Insert or edit link (Ctrl+K)" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator(".ue-root").first()).toHaveClass(/ue-fullscreen/);
   await page.keyboard.press("Escape");
   await expect(page.locator(".ue-root").first()).not.toHaveClass(/ue-fullscreen/);
 

@@ -12,6 +12,19 @@ test("grid picker inserts a table of the hovered size; keyboard works; Escape cl
   await expect(page.locator(".ue-pop")).toBeHidden(); await expect(page.getByRole("button", { name: "Insert table" })).toBeFocused();
 });
 
+test("Table properties stays readable on hover", async ({ page }) => {
+  await page.goto("/"); await page.locator(".ProseMirror").first().click();
+  await page.getByRole("button", { name: "Insert table" }).click();
+  await page.getByRole("button", { name: "Insert 2 × 2 table" }).click();
+  await page.locator(".ProseMirror td").first().click();
+  const props = page.getByRole("button", { name: "Table properties" }).first();
+  await expect(props).toHaveText("Table properties");
+  await props.hover();
+  const colors = await props.evaluate((el) => { const s = getComputedStyle(el); return { color: s.color, bg: s.backgroundColor }; });
+  expect(colors.color).not.toBe(colors.bg);
+  expect(colors.color).toMatch(/rgb\(255,\s*255,\s*255\)/);
+});
+
 test("custom size, header toggle", async ({ page }) => {
   await page.goto("/"); await page.locator(".ProseMirror").first().click();
   await page.getByRole("button", { name: "Insert table" }).click();

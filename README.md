@@ -5,7 +5,7 @@ Tessa is a rich-text editor SDK for product teams that need formatted content to
 [![npm](https://img.shields.io/npm/v/@dev-usma-07/tessa.svg)](https://www.npmjs.com/package/@dev-usma-07/tessa)
 [![license](https://img.shields.io/npm/l/@dev-usma-07/tessa.svg)](LICENSE)
 
-**Current release:** `@dev-usma-07/tessa@0.2.2` in `packages/tessa/package.json`.
+**Current release:** `@dev-usma-07/tessa@0.2.3` in `packages/tessa/package.json`.
 
 See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for verification notes and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) for limits. Output is not pixel-identical to Word, Excel, or Outlook.
 

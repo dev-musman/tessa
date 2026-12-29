@@ -6,6 +6,8 @@ export type Ctx = { doc: Document; notes: Note[]; unsupported: Note[]; unavailab
 
 const BLOCKISH = new Set(["P", "DIV", "TD", "TH", "LI", "H1", "H2", "H3", "H4", "H5", "H6", "BLOCKQUOTE", "PRE", "BODY", "TR", "TABLE"]);
 const STRIP_TAGS = "script,style,meta,link,title,xml,noscript,iframe,object,embed,form,input,button,select,textarea,svg,math,head,template";
+const MORE_LABEL = /^(?:\+|＋)\s*\d+\s+more$|^(?:\.{3}|…|⋯|show more|show less)$/i;
+const hiddenEl = (el: Element) => el.hasAttribute("hidden") || /(?:^|;)\s*display\s*:\s*none/i.test(el.getAttribute("style") ?? "") || /(?:^|;)\s*visibility\s*:\s*hidden/i.test(el.getAttribute("style") ?? "");
 
 export const note = (arr: Note[], category: string, detail: string) => { if (!arr.some((n) => n.category === category && n.detail === detail)) arr.push({ category, detail }); };
 
@@ -99,6 +101,25 @@ export function tidyWhitespaceTags(root: Element) {
   Array.from(root.querySelectorAll("*")).filter((e) => e.tagName.includes(":")).reverse().forEach((e) => e.replaceWith(...Array.from(e.childNodes)));
 }
 
+/** Keep "+N more" / "..." collapse controls as text, and remember any hidden extra they reveal. */
+export function preserveCollapseToggles(root: Element, ctx: Ctx) {
+  const doc = ctx.doc;
+  const extrasIn = (host: Element, skip: Element) => Array.from(host.querySelectorAll("*")).filter((el) => el !== skip && !skip.contains(el) && hiddenEl(el)).map((el) => (el.textContent ?? "").replace(/\s+/g, " ").trim()).filter(Boolean).join(" ");
+  root.querySelectorAll("button, a, span, summary").forEach((el) => {
+    const label = (el.textContent ?? "").replace(/\s+/g, " ").trim();
+    if (!MORE_LABEL.test(label)) return;
+    const host = el.closest("td,th,p,li,div") ?? el.parentElement;
+    const extra = (el.getAttribute("data-ue-more") || el.getAttribute("title") || el.getAttribute("aria-label") || (host ? extrasIn(host, el) : "")).replace(/\s+/g, " ").trim();
+    if (host) host.querySelectorAll("*").forEach((n) => { if (n !== el && !el.contains(n) && hiddenEl(n)) n.remove(); });
+    const span = doc.createElement("span");
+    span.setAttribute("data-ue-more", extra);
+    span.setAttribute("data-ue-more-label", label);
+    span.textContent = label;
+    el.replaceWith(span);
+    if (extra) note(ctx.notes, "collapse", `kept expandable “${label}”`);
+  });
+}
+
 export function stripUnsafeStructure(root: Element, ctx: Ctx, removedTags: Set<string>) {
   root.querySelectorAll(STRIP_TAGS).forEach((e) => { removedTags.add(e.tagName.toLowerCase()); e.remove(); });
   // comments (conditional comments etc.)
@@ -150,6 +171,11 @@ export function normalizeTables(root: Element, ctx: Ctx) {
           if (w && cs === 1) cw = [Math.round(w)];
         }
         if (cw && !cell.hasAttribute("data-colwidth")) cell.setAttribute("data-colwidth", cw.map(Math.round).join(","));
+        else if (!cell.hasAttribute("data-colwidth") && cs === 1) {
+          const tableWidth = toPx(parseStyle(table.getAttribute("style"))["width"] ?? "") ?? toPx(table.getAttribute("width") ?? "");
+          const cols = Math.max(1, Array.from(tr.children).filter((c) => /^(TD|TH)$/.test(c.tagName)).reduce((n, c) => n + Math.max(1, Math.floor(+(c.getAttribute("colspan") ?? 1)) || 1), 0));
+          if (tableWidth && cols > 1) cell.setAttribute("data-colwidth", String(Math.max(72, Math.round(tableWidth / cols))));
+        }
         delete st["width"]; // colwidth is the single source of truth for column width
         if (cell.hasAttribute("height") && !st["height"]) st["height"] = cell.getAttribute("height") + "px";
         if (pad && !st["padding"] && !Object.keys(st).some((k) => k.startsWith("padding"))) st["padding"] = +pad + "px";

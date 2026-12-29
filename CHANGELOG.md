@@ -1,4 +1,9 @@
 # Changelog
+## @dev-usma-07/tessa 0.2.3
+- Paste keeps `+N more` / collapse controls and the hidden values they reveal.
+- Wide tables scroll horizontally instead of crushing columns. Fullscreen covers the window after paste.
+- Table properties stays readable on hover. Fullscreen keeps mentions, find, review, dialogs, table tools, emoji, and HTML source usable. Escape closes those overlays before leaving fullscreen.
+
 ## @dev-usma-07/tessa 0.2.2
 - Angular: `IpsEditorComponent` is a standalone Ivy component. A clean Angular 19 consumer can run `ng build --configuration production` and use ngModel or reactive forms.
 - Paste options: the menu has a title, close button, and selected-option styling. Choosing an option hides the menu.

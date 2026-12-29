@@ -4,7 +4,7 @@ import { schema } from "@dev-usma-07/schema";
 import { createSanitizer, limitNesting, parseStyle, stringifyStyle, parseStyleSheets, inlineRules, type Removal } from "@dev-usma-07/sanitization";
 import { detectSource } from "./detect";
 import {
-  canonicalizeInline, convertMsoLists, handleImages, legacyToStyles, normalizeTables, stripUnsafeStructure, stripConsumedAttributes, tidyWhitespaceTags, emptyBlankCells, liftEmbeds, linkifyText, translateMsoStyles, type Ctx,
+  canonicalizeInline, convertMsoLists, handleImages, legacyToStyles, normalizeTables, preserveCollapseToggles, stripUnsafeStructure, stripConsumedAttributes, tidyWhitespaceTags, emptyBlankCells, liftEmbeds, linkifyText, translateMsoStyles, type Ctx,
 } from "./canonicalize";
 import type { ClipboardPayload, FidelityReport, PasteMode, ProcessResult, SourceId } from "./types";
 
@@ -148,6 +148,7 @@ export function normalizeHtml(html: string, source: SourceId, win: Window & type
   if (looksLikeFroala(html)) { translateFroala(body, ctx); liftEmbeds(body); } // before class attributes are stripped
   tidyWhitespaceTags(body);
   legacyToStyles(body, parsed);
+  preserveCollapseToggles(body, ctx);
   const removedTags = new Set<string>();
   stripUnsafeStructure(body, ctx, removedTags);
   handleImages(body, ctx);

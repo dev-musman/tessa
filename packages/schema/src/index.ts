@@ -296,6 +296,12 @@ const marks: Record<string, MarkSpec> = {
     parseDOM: [{ tag: "ins[data-ue-suggest]", priority: 100, getAttrs: (d) => ({ type: "add", id: (d as HTMLElement).getAttribute("data-ue-id") ?? "", author: (d as HTMLElement).getAttribute("data-ue-author") ?? "", at: (d as HTMLElement).getAttribute("data-ue-at") ?? "" }) }, { tag: "del[data-ue-suggest]", priority: 100, getAttrs: (d) => ({ type: "del", id: (d as HTMLElement).getAttribute("data-ue-id") ?? "", author: (d as HTMLElement).getAttribute("data-ue-author") ?? "", at: (d as HTMLElement).getAttribute("data-ue-at") ?? "" }) }],
     toDOM: (m) => [m.attrs.type === "del" ? "del" : "ins", { "data-ue-suggest": m.attrs.type, "data-ue-id": m.attrs.id, "data-ue-author": m.attrs.author, "data-ue-at": m.attrs.at, style: m.attrs.type === "del" ? "color:#b91c1c;text-decoration:line-through" : "color:#047857;text-decoration:underline" }, 0],
   },
+  /** Collapsed "+N more" / "..." control. `extra` is the hidden text; click toggles it in the editor. */
+  collapse: {
+    attrs: { extra: { default: "" }, label: { default: "" }, open: { default: false } }, inclusive: false,
+    parseDOM: [{ tag: "span[data-ue-more]", getAttrs: (d) => ({ extra: (d as HTMLElement).getAttribute("data-ue-more") ?? "", label: (d as HTMLElement).getAttribute("data-ue-more-label") ?? (d as HTMLElement).textContent ?? "", open: (d as HTMLElement).getAttribute("data-ue-more-open") === "1" }) }],
+    toDOM: (m) => ["span", { "data-ue-more": m.attrs.extra, "data-ue-more-label": m.attrs.label, ...(m.attrs.open ? { "data-ue-more-open": "1" } : {}), class: m.attrs.open ? "ue-more ue-more-open" : "ue-more", title: m.attrs.open ? m.attrs.label : m.attrs.extra, role: "button", tabindex: "0" }, 0],
+  },
   textStyle: {
     attrs: { color: { default: null }, background: { default: null }, fontFamily: { default: null }, fontSize: { default: null }, letterSpacing: { default: null }, textTransform: { default: null }, doubleUnderline: { default: null } },
     parseDOM: [{ tag: "span", getAttrs: (d) => {
